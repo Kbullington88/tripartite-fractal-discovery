@@ -20,7 +20,7 @@ Monolithic Large Language Models (LLMs) struggle with genuine cross-domain inven
 ---
 
 ## 2. System Architecture
-
+---
 [Cross-Domain Seeds]
 │
 ▼
@@ -46,7 +46,7 @@ Monolithic Large Language Models (LLMs) struggle with genuine cross-domain inven
 └──► Loops back   ┌──────────────────────────────┐
 to A & B     │  MODULE D (Post-Filter)      │ ──► Buildable Engineering Blueprint
 └──────────────────────────────┘
-
+---
 ### The Three Information-Walled Modules
 * **Module A — Non-Linguistic "Ghost-Image" Extractor (`Zoom Level 0`):** Stripped of conversational prose. Converts disparate input concepts into overlaid, translucent SVG wireframes highlighting shared topological symmetries and linkage geometries.
 * **Module B — Blind Causal-Trajectory Engine (`Zoom Level 1`):** Blind to real-world object labels. Reads only raw geometric coordinates to predict **pre-state** energy accumulation and **post-state** mechanical evolution, outputting a strict SI parameter dictionary (`mass_kg`, `restoring_force_n`, `kinetic_energy_j`, `damping_ratio`).
@@ -73,3 +73,9 @@ To test TFDA on a concrete industrial challenge, the system was seeded with four
 * **Module D Verified Invention Output:**
   * A **0.45 kg invar-brass bimetallic leaf spring** passively harvests diurnal desert temperature swings, accumulating `85.5 N` of elastic stress before undergoing a bistable snap-through impulse at **190.0 m/s²**.
   * The sliding snap stroke drives **triboelectric polymer-metal charge separation** to electrostatically repel dust across an integrated **cicada-wing nanopillar superhydrophobic surface**—requiring zero external power or water.
+
+| Cycle 1: Rejected Ghost Topology | Cycle 2: Verified Snap-Through Topology |
+| :---: | :---: |
+| ![Cycle 1 Ghost Wireframe](ghost_cycle_1.svg) | ![Cycle 2 Ghost Wireframe](ghost_cycle_2.svg) |
+<img width="400" height="400" alt="ghost_cycle_1" src="https://github.com/user-attachments/assets/73882852-e9c6-4212-b439-80d0ffcdae2f" />
+<img width="400" height="400" alt="ghost_cycle_2" src="https://github.com/user-attachments/assets/36073064-b59d-40e3-8519-b0cff70bb7ad" />
