@@ -62,6 +62,95 @@ To test TFDA on a concrete industrial challenge, the system was seeded with four
 * `"Aeolian harp wind-induced Karman vortex street acoustic vibration"`
 * `"Triboelectric nanogenerator sliding polymer-metal charge separation"`
 
+
+def strip_svg_hints(svg):
+    svg = re.sub(r"<text[\s\S]*?</text>", "", svg, flags=re.I)
+    svg = re.sub(r"<!--[\s\S]*?-->", "", svg)
+    svg = re.sub(r'\s+(id|class|data-[a-z0-9_-]+)="[^"]*"', "", svg, flags=re.I)
+    return svg
+
+def run_tfda(seeds, cycles=6):
+    dent = ""
+    for c in range(1, cycles + 1):
+        print(f"\n================ CYCLE {c} ================")
+        
+        # MODULE A: Pure SVG "Ghost Image" (No words, no IDs, no comments)
+        prompt_a = f"Overlay these into one abstract geometric SVG wireframe (400x400, #0b0f19 bg, glowing cyan/magenta lines, NO <text>, NO id attributes, NO comments): {seeds}."
+        if dent:
+            prompt_a += f" Deform geometry to resolve this physical violation: {dent}"
+        res_a = client.models.generate_content(
+            model=MODEL_ID, contents=prompt_a,
+            config=types.GenerateContentConfig(temperature=0.95)
+        )
+        svg_match = re.search(r"(<svg[\s\S]*?</svg>)", res_a.text, re.I)
+        svg_code = strip_svg_hints(svg_match.group(1)) if svg_match else ""
+        print("Module A [Zoom 0 Pure Ghost Wireframe]:")
+        display(SVG(svg_code))
+
+        # MODULE B: Sees ONLY raw coordinates + prior physics boundary dent; outputs STRICT parameter keys
+        prompt_b = (
+            "You are blind to real-world objects. NEVER use real-world nouns. "
+            "Analyze this SVG geometry using abstract mechanics and assign realistic SI values. "
+            "You MUST output valid JSON with keys: 'pre_state' (string), 'post_state' (string), and 'params' "
+            "containing EXACTLY these 4 float keys: 'mass_kg', 'restoring_force_n', 'kinetic_energy_j', 'damping_ratio':\n"
+            f"{svg_code}"
+        )
+        if dent:
+            prompt_b += f"\nAdjust your parameter estimates so they respect this physical boundary feedback: {dent}"
+
+        res_b = client.models.generate_content(
+            model=MODEL_ID,
+            contents=prompt_b,
+            config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.8)
+        )
+        traj = json.loads(res_b.text)
+        print("Module B [Zoom 1 Causal Trajectory & Parameters]:", traj)
+
+        # MODULE C: Locked Python Physics Gatekeeper (Reads exact contract keys)
+        p = traj.get("params", {})
+        mass = float(p.get("mass_kg", 1.0))
+        force = float(p.get("restoring_force_n", 0.0))
+        ke = float(p.get("kinetic_energy_j", 0.0))
+        damping = float(p.get("damping_ratio", 1.0))
+
+        snap_accel = force / max(mass, 0.0001)
+        e_in = max(0.5 * force * 0.05, 0.0001)  # Elastic potential stored over 5 cm snap deflection
+        ratio = ke / e_in
+
+        violations = []
+        if ratio > 1.0:
+            violations.append(f"Over-unity energy violation: kinetic_energy_j ({ke:.3f}J) exceeds stored elastic potential ({e_in:.3f}J). Reduce released kinetic energy or increase restoring force.")
+        if snap_accel < 50.0:
+            violations.append(f"Insufficient snap acceleration ({snap_accel:.1f} m/s^2 < 50 m/s^2 needed). Reduce moving mass_kg or increase restoring_force_n.")
+        if damping > 0.15:
+            violations.append(f"Over-damped structure (damping_ratio={damping:.2f} > 0.15 kills acoustic resonance).")
+
+        is_valid = len(violations) == 0
+        violation = " | ".join(violations)
+        print(f"Module C [Locked Physics Gatekeeper]: Valid={is_valid} | SnapAccel={snap_accel:.1f} m/s² | EnergyRatio={ratio:.3f} | Violation='{violation}'")
+
+        if is_valid:
+            print("\n>>> DISCOVERY VERIFIED BY EXECUTED MATH! <<<")
+            summary = client.models.generate_content(
+                model=MODEL_ID,
+                contents=(
+                    f"Original seeds: {seeds}\n"
+                    f"Verified mechanics & numbers: {json.dumps(traj)}\n"
+                    f"Verified Snap Acceleration: {snap_accel:.1f} m/s^2 | Energy Efficiency Ratio: {ratio:.3f}\n"
+                    "In 3 clear bullet points, translate this mathematically verified geometry into a concrete, buildable zero-power physical invention."
+                )
+            )
+            print("\n[Module D — Concrete Invention Blueprint]:\n", summary.text)
+            break
+        dent = violation
+
+run_tfda([
+    "Cicada wing nanopillar superhydrophobic self-cleaning surface",
+    "Desert diurnal temperature swing bimetallic thermal snap-through spring",
+    "Aeolian harp wind-induced Karman vortex street acoustic vibration",
+    "Triboelectric nanogenerator sliding polymer-metal charge separation"
+])
+
 ### Experimental Convergence Log
 * **Cycle 1 (Rejected by Physics Gatekeeper):**
   * **Module B Extracted Parameters:** `mass_kg: 14.82`, `restoring_force_n: 86.45`, `kinetic_energy_j: 42.19`, `damping_ratio: 0.35`
